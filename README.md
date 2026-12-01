@@ -80,7 +80,7 @@ Page page = switch (Format.detect(data)) {
 };
 ```
 
-Write a page as ALTO 4.1, FineReader 10 XML or hOCR:
+Write a page as ALTO 4.4, FineReader 10 XML or hOCR:
 
 ```java
 Files.write(Path.of("page.alto.xml"), AltoXml.create().write(page));

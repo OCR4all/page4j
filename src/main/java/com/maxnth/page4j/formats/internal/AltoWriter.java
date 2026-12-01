@@ -36,6 +36,7 @@ import com.maxnth.page4j.model.value.Language;
 import com.maxnth.page4j.model.value.MetadataItemType;
 import java.io.ByteArrayOutputStream;
 import java.math.BigDecimal;
+import java.text.Normalizer;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -50,13 +51,13 @@ import javax.xml.stream.XMLStreamWriter;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Writes a page as ALTO 4.1. The document is built as a small tree first, so styles and tags can be
+ * Writes a page as ALTO 4.4. The document is built as a small tree first, so styles and tags can be
  * collected while writing the layout and still precede it.
  */
 public final class AltoWriter {
 
   public static final String NAMESPACE = "http://www.loc.gov/standards/alto/ns-v4#";
-  private static final String SCHEMA = "http://www.loc.gov/standards/alto/v4/alto-4-1.xsd";
+  private static final String SCHEMA = "http://www.loc.gov/standards/alto/v4/alto-4-4.xsd";
   private static final XMLOutputFactory FACTORY = XMLOutputFactory.newFactory();
   private static final String INDENT = "  ";
   private static final Set<String> PROCESSING_CATEGORIES =
@@ -126,7 +127,7 @@ public final class AltoWriter {
     }
     Node layout = layout();
     Node root = new Node("alto");
-    root.attribute("SCHEMAVERSION", "4.1");
+    root.attribute("SCHEMAVERSION", "4.4");
     root.children.add(description());
     if (!textStyles.isEmpty() || !paragraphStyles.isEmpty()) {
       Node styles = root.add("Styles");
@@ -391,16 +392,23 @@ public final class AltoWriter {
     for (TextEquiv alternative : PageText.others(word.textEquivs())) {
       node.text("ALTERNATIVE", alternative.unicode());
     }
+    List<String> contents = new ArrayList<>();
     for (Glyph glyph : word.glyphs()) {
-      glyph(node, glyph);
+      String content = Normalizer.normalize(pageText.glyph(glyph), Normalizer.Form.NFC);
+      contents.add(content.isEmpty() ? "?" : content);
+    }
+    if (contents.stream().anyMatch(c -> c.codePointCount(0, c.length()) != 1)) {
+      return;
+    }
+    for (int i = 0; i < contents.size(); i++) {
+      glyph(node, word.glyphs().get(i), contents.get(i));
     }
   }
 
-  private void glyph(Node word, Glyph glyph) {
+  private static void glyph(Node word, Glyph glyph, String content) {
     Node node = word.add("Glyph");
     node.attribute("ID", glyph.id());
-    String content = pageText.glyph(glyph);
-    node.attribute("CONTENT", content.isEmpty() ? "?" : content);
+    node.attribute("CONTENT", content);
     position(node, glyph.coords());
     TextEquiv main = PageText.main(glyph.textEquivs());
     node.attribute("GC", main == null ? null : main.conf());

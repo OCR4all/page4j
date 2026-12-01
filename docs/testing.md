@@ -36,6 +36,7 @@ The HTML test report is generated at `build/reports/tests/test/index.html`.
 | `pagexml.PageXmlGoldenTest`             | Conversion of one document to every version against golden files    |
 | `convert.PageConverterTest`             | Each rule of the version conversion                                 |
 | `formats.*`                             | The ALTO, FineReader, hOCR and METS readers and the ALTO, FineReader and hOCR writers |
+| `formats.AltoSchemaTest`                | Every PAGE fixture written as ALTO validates against the official ALTO 4.4 schema |
 
 ## Fixtures
 
@@ -46,6 +47,7 @@ The HTML test report is generated at `build/reports/tests/test/index.html`.
 | `fidelity/known-differences.txt` | Round-trip differences the library still produces             |
 | `golden/`             | `source.xml` (2024-07-15) converted to every version, with the conversion messages |
 | `document.xml`        | A real-world document                                                       |
+| `alto/`               | The official ALTO 4.4 schema and the xlink schema it imports, from loc.gov  |
 
 Every PAGE document under `fidelity/` and `coverage/` is round-tripped automatically,
 so a new fixture only has to be put in one of these folders.

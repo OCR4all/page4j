@@ -25,12 +25,14 @@ import java.nio.file.Path;
  * coordinates in {@code mm10} or {@code inch1200} are scaled to the image's pixels: by the ratio of
  * page and image size if all objects lie within the page, else by the image resolution.
  *
- * <p>Writing produces ALTO 4.1, in pixels. ALTO holds much less than PAGE: regions, lines, words
+ * <p>Writing produces ALTO 4.4, in pixels. ALTO holds much less than PAGE: regions, lines, words
  * and glyphs with their outlines and text, languages, text styles with a font size, alignment and
  * leading, labels and text region types (as tags), ordered reading order groups (as {@code
  * IDNEXT}), processing steps and the page size, type and confidence are written; the rest is not.
  * Where words or glyphs have no text, the text of their line or region is split over them; a line
- * without words is written with one string for the whole line. The output is not validated.
+ * without words is written with one string for the whole line. ALTO glyphs hold exactly one
+ * character, so glyph text is normalized to NFC, and a word with a glyph that still holds more is
+ * written without its glyphs. The output is not validated.
  *
  * <p>External entities and DTDs are never loaded. Instances are immutable and thread-safe.
  */
@@ -101,7 +103,7 @@ public final class AltoXml {
   // ---- Writing
 
   /**
-   * Writes a page as ALTO 4.1.
+   * Writes a page as ALTO 4.4.
    *
    * @throws IllegalArgumentException if the page holds text XML can't hold, such as control
    *     characters
@@ -111,7 +113,7 @@ public final class AltoXml {
   }
 
   /**
-   * Writes a page as ALTO 4.1 to a stream, which is not closed.
+   * Writes a page as ALTO 4.4 to a stream, which is not closed.
    *
    * @throws IOException if the stream can't be written
    * @throws IllegalArgumentException if the page holds text XML can't hold
@@ -121,7 +123,7 @@ public final class AltoXml {
   }
 
   /**
-   * Writes a page as ALTO 4.1 to a file, replacing it if it exists.
+   * Writes a page as ALTO 4.4 to a file, replacing it if it exists.
    *
    * @throws IOException if the file can't be written
    * @throws IllegalArgumentException if the page holds text XML can't hold

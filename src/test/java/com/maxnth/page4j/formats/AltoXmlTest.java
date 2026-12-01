@@ -277,6 +277,11 @@ class AltoXmlTest {
   }
 
   @Test
+  void writtenAltoIsValidAgainstTheSchema() throws Exception {
+    AltoSchema.assertValid(ALTO.write(richPage()));
+  }
+
+  @Test
   void readPagesAreValidPage() throws Exception {
     Page page = ALTO.read(ALTO.write(richPage())).page();
     PageXml.create().write(page, PageXmlVersion.LATEST);
@@ -383,6 +388,52 @@ class AltoXmlTest {
             .textEquivs()
             .getFirst()
             .unicode());
+  }
+
+  private static Word wordWithGlyphs(String id, String... glyphTexts) {
+    WordBuilder word =
+        WordBuilder.builder().id(id).coords(box(110, 110, 300, 150)).addTextEquivs(text(id));
+    for (int i = 0; i < glyphTexts.length; i++) {
+      word.addGlyphs(
+          GlyphBuilder.builder()
+              .id(id + "g" + i)
+              .coords(box(110 + i * 10, 110, 119 + i * 10, 150))
+              .addTextEquivs(text(glyphTexts[i]))
+              .build());
+    }
+    return word.build();
+  }
+
+  @Test
+  void glyphsHoldOneCharacterOrAreLeftOut() throws Exception {
+    Page page =
+        page()
+            .regions(
+                List.of(
+                    TextRegionBuilder.builder()
+                        .id("r1")
+                        .coords(box(100, 100, 400, 200))
+                        .addTextLines(
+                            TextLineBuilder.builder()
+                                .id("l1")
+                                .coords(box(100, 100, 400, 200))
+                                .addWords(wordWithGlyphs("combining", "a", "ü"))
+                                .addWords(wordWithGlyphs("cluster", "a", "ch"))
+                                .build())
+                        .build()))
+            .build();
+    byte[] alto = ALTO.write(page);
+    AltoSchema.assertValid(alto);
+    var factory = DocumentBuilderFactory.newInstance();
+    factory.setNamespaceAware(true);
+    var doc = factory.newDocumentBuilder().parse(new ByteArrayInputStream(alto));
+    var glyphs = doc.getElementsByTagNameNS("*", "Glyph");
+
+    assertEquals(2, glyphs.getLength());
+    assertEquals("combiningg1", ((Element) glyphs.item(1)).getAttribute("ID"));
+    assertEquals("ü", ((Element) glyphs.item(1)).getAttribute("CONTENT"));
+    var cluster = (Element) doc.getElementsByTagNameNS("*", "String").item(1);
+    assertEquals("cluster", cluster.getAttribute("CONTENT"));
   }
 
   @Test
