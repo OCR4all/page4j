@@ -5,6 +5,14 @@ python-semantic-release from the commit messages.
 
 <!-- version list -->
 
+## v1.2.0 (2026-12-01)
+
+### Features
+
+- **alto**: Write ALTO 4.4 with schema-valid glyphs
+  ([`e5b1d3e`](https://github.com/OCR4all/page4j/commit/e5b1d3eadea7d3dd5572fe9389ee9ab69e7434af))
+
+
 ## v1.1.0 (2026-11-22)
 
 ### Features
